@@ -37,8 +37,10 @@ class ProduceExcelProcessor:
         col_range.value = converted
 
   @staticmethod
-  def _clone_first_sheet_into(excel_app, target_wb, source_path, new_tab_name):
-    """Clones the first worksheet of source_path into target_wb safely."""
+  def _clone_sheet_into(
+      excel_app, target_wb, source_path, new_tab_name, source_tab_keyword=None
+  ):
+    """Clones a target worksheet from source_path into target_wb safely."""
     # Delete any existing tab matching new_tab_name (case-insensitive)
     for sheet in list(target_wb.sheets):
       if new_tab_name.lower() in sheet.name.lower():
@@ -55,7 +57,19 @@ class ProduceExcelProcessor:
         source_path, read_only=True, ignore_read_only_recommended=True
     )
     try:
-      ws_src = wb_src.sheets[0]
+      ws_src = None
+      if source_tab_keyword:
+        for s in wb_src.sheets:
+          if source_tab_keyword.lower() in s.name.lower():
+            ws_src = s
+            break
+        if ws_src is None:
+          raise ValueError(
+              f"Could not find a tab containing '{source_tab_keyword}' in"
+              f" '{wb_src.name}'."
+          )
+      else:
+        ws_src = wb_src.sheets[0]
 
       # Primary: xlwings native Sheet.copy() avoids raw pywin32 COM bool-dispatch quirks
       try:
@@ -178,15 +192,19 @@ class ProduceExcelProcessor:
   @staticmethod
   def update_sabw_price_book(excel_app, wb, xls_path):
     """Clones the SABW Price Book worksheet directly to preserve layout, widths, and barcodes."""
-    ProduceExcelProcessor._clone_first_sheet_into(
+    ProduceExcelProcessor._clone_sheet_into(
         excel_app, wb, xls_path, "SABW Price Book"
     )
 
   @staticmethod
   def update_weekly_produce_ad(excel_app, wb, ad_xlsx_path):
     """Clones the Weekly Produce Ad worksheet directly to preserve spacing, formatting, and styles."""
-    ProduceExcelProcessor._clone_first_sheet_into(
-        excel_app, wb, ad_xlsx_path, "Weekly Produce Ad"
+    ProduceExcelProcessor._clone_sheet_into(
+        excel_app,
+        wb,
+        ad_xlsx_path,
+        "Weekly Produce Ad",
+        source_tab_keyword="weekly produce ad",
     )
 
   @staticmethod

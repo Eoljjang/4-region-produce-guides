@@ -388,12 +388,12 @@ class ProduceProcessorApp(ctk.CTk, TkinterDnD.DnDWrapper):
   # -------------------------------------------------------------------------
   # Validation & File Handling for AD Final File
   # -------------------------------------------------------------------------
+
   def process_ad_file(self, file_paths):
     if len(file_paths) > 1:
       messagebox.showerror(
           "Single File Only",
-          "Please upload 1 and only 1 file for 'AD XX Produce Final Keyed &"
-          " proofed.xlsx'.",
+          "Please upload 1 and only 1 file for the Master AD Produce File.",
       )
       return
 
@@ -404,16 +404,11 @@ class ProduceProcessorApp(ctk.CTk, TkinterDnD.DnDWrapper):
 
     file_name = os.path.basename(file_path)
 
-    ad_pattern = re.compile(
-        r"^ad\s*.+\s*-\s*produce final keyed\s*&\s*proofed\.xlsx$",
-        re.IGNORECASE,
-    )
-
-    if not ad_pattern.match(file_name):
+    if "produce final" not in file_name.lower():
       messagebox.showerror(
           "Invalid File",
           f"Invalid file:\n'{file_name}'\n\n"
-          "Expected format: 'AD ## - Produce Final Keyed&Proofed.xlsx'",
+          "Filename must contain 'Produce Final'.",
       )
       return
 
