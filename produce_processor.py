@@ -186,6 +186,9 @@ class ProduceExcelProcessor:
     if "l-region" in wb.name.lower():
       ProduceExcelProcessor.redirect_formula_update(wb)
 
+    # Step 11c: Update hidden Column I formula on Cost & Sell
+    ProduceExcelProcessor.update_cost_sell_col_i(wb)
+
     # Step 12: Touch-ups (reorder tabs and apply tab colors)
     ProduceExcelProcessor.touch_ups(wb)
 
@@ -239,6 +242,39 @@ class ProduceExcelProcessor:
     last_row = ws_cost_sell.used_range.last_cell.row
     if last_row > 3:
       ws_cost_sell.range(f"J3:J{last_row}").api.FillDown()
+
+  @staticmethod
+  def update_cost_sell_col_i(wb):
+    """Sets I3 formula on 'Cost & Sell' and propagates down to the bottom (handles hidden column & sheet protection)."""
+    try:
+      ws_cost_sell = wb.sheets["Cost & Sell"]
+    except Exception as e:
+      raise ValueError(
+          f"Could not find sheet 'Cost & Sell' in {wb.name}."
+      ) from e
+
+    ws_cost_sell.activate()
+    was_protected = bool(ws_cost_sell.api.ProtectContents)
+    if was_protected:
+      try:
+        ws_cost_sell.api.Unprotect()
+      except Exception:
+        pass
+
+    try:
+      ws_cost_sell.range("I3").formula = (
+          '=IF(ISBLANK(\'Current Week\'!P4), "", \'Current Week\'!P4)'
+      )
+
+      last_row = ws_cost_sell.used_range.last_cell.row
+      if last_row > 3:
+        ws_cost_sell.range(f"I3:I{last_row}").api.FillDown()
+    finally:
+      if was_protected:
+        try:
+          ws_cost_sell.api.Protect()
+        except Exception:
+          pass
 
   @staticmethod
   def touch_ups(wb):
