@@ -189,7 +189,7 @@ class ProduceExcelProcessor:
     # Step 11c: Update hidden Column I formula on Cost & Sell
     ProduceExcelProcessor.update_cost_sell_col_i(wb)
 
-    # Step 12: Touch-ups (reorder tabs and apply tab colors)
+    # Step 12: Touch-ups (reorder tabs, apply tab colors, and hide Weekly Produce Ad)
     ProduceExcelProcessor.touch_ups(wb)
 
   @staticmethod
@@ -278,7 +278,7 @@ class ProduceExcelProcessor:
 
   @staticmethod
   def touch_ups(wb):
-    """Moves 'SABW Price Book' and 'Weekly Produce Ad' to the first two tab positions and colors them blue."""
+    """Moves 'SABW Price Book' and 'Weekly Produce Ad' to the first two tab positions, colors them blue, and hides 'Weekly Produce Ad'."""
     ws_sabw = wb.sheets["SABW Price Book"]
     ws_ad = wb.sheets["Weekly Produce Ad"]
 
@@ -291,5 +291,6 @@ class ProduceExcelProcessor:
     ws_sabw.api.Tab.Color = blue_color
     ws_ad.api.Tab.Color = blue_color
 
-    # Activate the first tab so the workbook opens cleanly on tab 1
+    # Hide 'Weekly Produce Ad' and activate 'SABW Price Book' so the workbook opens cleanly on tab 1
+    ws_ad.visible = False
     ws_sabw.activate()
